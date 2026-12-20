@@ -1,4 +1,4 @@
-/* © سامي صالح. Shared accessibility control, v2.2. No network requests. */
+/* © سامي صالح. Shared accessibility control, v2.3. No network requests. */
 (() => {
   'use strict';
   const script = document.currentScript;
@@ -11,7 +11,7 @@
     const msg = english
       ? ['Text, contrast and colours','Smaller text','Larger text','High contrast','Reset','Close','Site colour','Dark mode','Light mode']
       : ['حجم الخط والتباين والألوان','تصغير الخط','تكبير الخط','تباين عالي','رجوع للوضع الأصلي','إغلاق','لون الموقع','الوضع الليلي','الوضع الفاتح'];
-    const PALETTES = [['bronze','برونزي'],['sky','سماوي'],['gold','ذهبي'],['emerald','زمردي']];
+    const PALETTES = [['bronze','برونزي'],['gold','ذهبي'],['emerald','زمردي'],['sky','سماوي'],['sand','رملي'],['olive','زيتوني'],['rose','وردي'],['amber','عنبري'],['turquoise','فيروزي'],['navy','كحلي'],['violet','بنفسجي'],['charcoal','فحمي'],['night','ليلي']];
     const PDEF = 'bronze';
     const root = document.documentElement;
     let index = 1, contrast = false, palette = null, appearance = null;
@@ -40,7 +40,7 @@
         if (attr && body) break;
         try { visit(sheet.cssRules || []); } catch (_) {}
       }
-      const palettes = (root.hasAttribute('data-jqt') || getComputedStyle(root).getPropertyValue('--t-bg1').trim() !== '');
+      const palettes = (root.hasAttribute('data-jqt') || getComputedStyle(root).getPropertyValue('--t-bg1').trim() !== '' || (function(){try{var ls=document.styleSheets;for(var i=0;i<ls.length;i++){if((ls[i].href||'').indexOf('sami-themes')>=0)return true;}return !!document.querySelector('link[href*="sami-themes"]');}catch(e){return false;}})());
       return {attr,body,palettes};
     }
     let caps = capabilities();
@@ -79,13 +79,13 @@
       :host{all:initial;display:block;position:fixed;inset-block-start:var(--sami-a11y-top,max(12px,env(safe-area-inset-top)));inset-inline-end:var(--sami-a11y-edge,12px);z-index:2147483000;color-scheme:light;font:16px/1.4 system-ui,sans-serif;direction:${english?'ltr':'rtl'}}
       :host([data-side="start"]){inset-inline-start:var(--sami-a11y-edge,12px);inset-inline-end:auto}:host([data-side="start"]) section{inset-inline-start:0;inset-inline-end:auto}
       button{font:inherit;box-sizing:border-box;min-inline-size:44px;min-block-size:44px;padding:7px 11px;color:#fff;background:#123a34;border:2px solid #fff;border-radius:9px;cursor:pointer}button:focus-visible{outline:3px solid #0759c4;outline-offset:2px}button:disabled{opacity:.65;cursor:default}
-      #toggle{font-weight:800;font-size:23px;box-shadow:0 1px 5px #0005;display:flex;align-items:center;justify-content:center}#toggle svg{display:block;width:22px;height:22px}section{box-sizing:border-box;position:absolute;inset-inline-end:0;inset-block-start:calc(100% + 6px);inline-size:min(280px,calc(100vw - 28px));max-block-size:calc(100dvh - 82px);overflow:auto;padding:12px;background:#fff;color:#121212;border:2px solid #123a34;border-radius:10px;box-shadow:0 3px 14px #0005}section[hidden]{display:none}section button{margin-block:3px}output{display:inline-block;min-inline-size:64px;text-align:center;font-weight:bold}
+      #toggle{display:flex;align-items:center;justify-content:center;background:var(--si-card,#FFFCF4);color:var(--si-ink,#1F2E27);font-weight:900;font-size:17px;border:2px solid var(--si-ink,#1F2E27);box-shadow:0 1px 5px #0005;min-inline-size:48px;min-block-size:48px}section{box-sizing:border-box;position:absolute;inset-inline-end:0;inset-block-start:calc(100% + 6px);inline-size:min(280px,calc(100vw - 28px));max-block-size:calc(100dvh - 82px);overflow:auto;padding:12px;background:#fff;color:#121212;border:2px solid #123a34;border-radius:10px;box-shadow:0 3px 14px #0005}section[hidden]{display:none}section button{margin-block:3px}output{display:inline-block;min-inline-size:64px;text-align:center;font-weight:bold}
       #high,#reset,#close,#dark{display:block;inline-size:100%}#high[aria-pressed="true"]{background:#000;color:#ffed59;border-color:#ffed59}
       .grp{margin-block-start:10px;padding-block-start:8px;border-block-start:1px solid #d7d7d7}.grp[hidden]{display:none}.grp>strong{display:block;margin-block-end:6px}
       #pals{display:grid;grid-template-columns:1fr 1fr;gap:6px}#pals button{margin:0;min-block-size:42px;font-size:14px}
       #pals button[aria-pressed="true"]{background:#000;color:#ffed59;border-color:#000}
       #dark[aria-pressed="true"]{background:#000;color:#ffed59;border-color:#000}
-    </style><button type="button" id="toggle" aria-label="الألوان وحجم الخط والتباين" title="الألوان" aria-expanded="false" aria-controls="tools"><img class="a11y-logo" src="/brand/jannat-v1/header.webp" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:6px;display:block;object-fit:contain"></button><section id="tools" hidden aria-label="${msg[0]}"><strong>${msg[0]}</strong><div><button type="button" id="minus" aria-label="${msg[1]}">−</button><output aria-live="polite"></output><button type="button" id="plus" aria-label="${msg[2]}">+</button></div><button type="button" id="high" aria-pressed="false">${msg[3]}</button><div class="grp" id="palwrap" hidden><strong>${msg[6]}</strong><div id="pals"></div></div><div class="grp" id="darkwrap" hidden><button type="button" id="dark" aria-pressed="false">${msg[7]}</button></div><button type="button" id="reset">${msg[4]}</button><button type="button" id="close">${msg[5]}</button></section>`;
+    </style><button type="button" id="toggle" aria-label="إعدادات القراءة والألوان" title="إعدادات القراءة والألوان" aria-expanded="false" aria-controls="tools"><span aria-hidden="true" style="font:900 17px/1 system-ui,sans-serif;letter-spacing:-.5px">Aa</span></button><section id="tools" hidden aria-label="${msg[0]}"><strong>${msg[0]}</strong><div><button type="button" id="minus" aria-label="${msg[1]}">−</button><output aria-live="polite"></output><button type="button" id="plus" aria-label="${msg[2]}">+</button></div><button type="button" id="high" aria-pressed="false">${msg[3]}</button><div class="grp" id="palwrap" hidden><strong>${msg[6]}</strong><div id="pals"></div></div><div class="grp" id="darkwrap" hidden><button type="button" id="dark" aria-pressed="false">${msg[7]}</button></div><button type="button" id="reset">${msg[4]}</button><button type="button" id="close">${msg[5]}</button></section>`;
     const q = s => shadow.querySelector(s);
     const theme = document.createElement('style');
     theme.textContent = `html[data-sami-contrast],html[data-sami-contrast] body{background:#000!important;color:#fff!important}
@@ -167,7 +167,7 @@
     q('#plus').onclick=()=>{index=Math.min(index+1,sizes.length-1);save();if(q('#plus').disabled)q('#minus').focus();};
     q('#minus').onclick=()=>{index=Math.max(index-1,0);save();if(q('#minus').disabled)q('#plus').focus();};
     q('#high').onclick=()=>{contrast=!contrast;save();};
-    q('#reset').onclick=()=>{index=1;contrast=false;if(caps.palettes)palette=PDEF;if(caps.attr||caps.body)appearance='light';save();};
+    q('#reset').onclick=()=>{index=1;contrast=false;if(caps.palettes){palette=PDEF;try{localStorage.setItem('jq_theme',PDEF);}catch(_){}}if(caps.attr||caps.body)appearance='light';save();};
 
     function setupAppearance() {
       if (caps.palettes && !q('#pals').children.length) {
