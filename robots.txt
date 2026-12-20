@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samisaleh875-ai.github.io/sitemap-index.xml
