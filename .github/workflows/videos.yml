@@ -20,7 +20,18 @@ jobs:
           CH = 'UCI44uZH_-zTTy1pncdu45iQ'
           url = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CH
           req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-          xml = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'replace')
+          import time, sys
+          xml = None
+          for attempt in range(4):
+              try:
+                  xml = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'replace')
+                  break
+              except Exception as e:
+                  print('attempt', attempt + 1, 'failed:', e)
+                  time.sleep(10 * (attempt + 1))
+          if not xml:
+              print('::warning::تغذية يوتيوب مش متاحة دلوقتي — التحديث هيتأجل للدورة الجاية')
+              sys.exit(0)
           data = json.load(open('videos.json', encoding='utf-8'))
           items = {i['id']: i for i in data.get('items', [])}
           for e in re.findall(r'<entry>(.*?)</entry>', xml, re.S):
